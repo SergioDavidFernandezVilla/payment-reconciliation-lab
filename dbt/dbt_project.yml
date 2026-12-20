@@ -1,0 +1,9 @@
+name: reconciliation
+version: "1.0"
+config-version: 2
+profile: reconciliation
+model-paths: ["models"]
+test-paths: ["tests"]
+models:
+  reconciliation:
+    +materialized: table

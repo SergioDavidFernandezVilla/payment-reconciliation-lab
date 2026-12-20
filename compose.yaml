@@ -1,0 +1,72 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: reconciliation
+      POSTGRES_USER: reconciliation
+      POSTGRES_PASSWORD: local-lab
+    volumes:
+      - pg-data:/var/lib/postgresql/data
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "reconciliation", "-d", "reconciliation"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+  kafka-init:
+    image: alpine:3.21
+    command: ["chown", "1000:1000", "/data"]
+    volumes:
+      - kafka-data:/data
+  kafka:
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    image: apache/kafka:3.9.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "false"
+      KAFKA_LOG_DIRS: /tmp/kraft-data
+    volumes:
+      - kafka-data:/tmp/kraft-data
+    healthcheck:
+      test: ["CMD", "/opt/kafka/bin/kafka-topics.sh", "--bootstrap-server", "localhost:9092", "--list"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  runner:
+    build: .
+    environment:
+      AIRFLOW__CORE__DAGS_FOLDER: /opt/reconcile/dags
+      AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+      AIRFLOW__CORE__EXECUTOR: SequentialExecutor
+      KAFKA_BOOTSTRAP: kafka:9092
+      PGHOST: postgres
+      PGDATABASE: reconciliation
+      PGUSER: reconciliation
+      PGPASSWORD: local-lab
+      SPARK_LOCAL_IP: 127.0.0.1
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    command: ["bash", "-c", "airflow db migrate && touch /tmp/reconcile-airflow-ready && exec sleep infinity"]
+    healthcheck:
+      test: ["CMD", "test", "-f", "/tmp/reconcile-airflow-ready"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+volumes:
+  pg-data:
+  kafka-data:

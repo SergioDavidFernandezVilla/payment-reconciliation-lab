@@ -1,0 +1,27 @@
+name: Local reconciliation integration
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  reconciliation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose -p reconcilelab up -d --build --wait --wait-timeout 120
+      - name: Verify Airflow, dbt, duplicate events and crash recovery
+        run: |
+          set -o pipefail
+          python3 bench/run.py --orders 1000 --runs 2 | tee results.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reconciliation-results
+          path: results.json
+      - if: failure()
+        run: docker compose -p reconcilelab logs --tail=150
+      - if: always()
+        run: docker compose -p reconcilelab down
