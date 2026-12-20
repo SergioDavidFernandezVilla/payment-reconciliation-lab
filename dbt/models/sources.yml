@@ -1,0 +1,22 @@
+version: 2
+sources:
+  - name: staging
+    tables:
+      - name: events
+      - name: runs
+models:
+  - name: reconciled_orders
+    columns:
+      - name: business_day
+        data_tests: [not_null]
+      - name: order_id
+        data_tests: [not_null]
+      - name: status
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: [matched, missing_payment, missing_order, amount_mismatch, currency_mismatch]
+  - name: daily_summary
+    columns:
+      - name: business_day
+        data_tests: [not_null, unique]

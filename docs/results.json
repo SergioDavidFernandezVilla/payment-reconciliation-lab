@@ -1,0 +1,74 @@
+{
+  "synthetic_orders": 20000,
+  "dbt_tests_passed": 9,
+  "baseline": {
+    "unique": 39200,
+    "duplicates": 3920,
+    "expected": {
+      "missing_payment": 400,
+      "missing_order": 400,
+      "amount_mismatch": 400,
+      "currency_mismatch": 400,
+      "matched": 18400
+    }
+  },
+  "runs": [
+    {
+      "day": "2025-01-15",
+      "kafka_records": 43120,
+      "day_events": 43120,
+      "unique_events": 39200,
+      "duplicate_events": 3920,
+      "kafka_seconds": 0.35,
+      "elapsed_seconds": 7.902,
+      "events_per_second": 5456.57,
+      "airflow_seconds": 14.849
+    },
+    {
+      "day": "2025-01-15",
+      "kafka_records": 43120,
+      "day_events": 43120,
+      "unique_events": 39200,
+      "duplicate_events": 3920,
+      "kafka_seconds": 0.307,
+      "elapsed_seconds": 7.685,
+      "events_per_second": 5611.21,
+      "airflow_seconds": 13.481
+    },
+    {
+      "day": "2025-01-15",
+      "kafka_records": 43120,
+      "day_events": 43120,
+      "unique_events": 39200,
+      "duplicate_events": 3920,
+      "kafka_seconds": 0.312,
+      "elapsed_seconds": 8.247,
+      "events_per_second": 5228.38,
+      "airflow_seconds": 13.996
+    }
+  ],
+  "median_events_per_second": 5456.57,
+  "median_pipeline_seconds": 7.902,
+  "median_airflow_seconds": 13.996,
+  "crash_exit_code": 86,
+  "rollback_verified": true,
+  "conflict_rejected": true,
+  "recovery": {
+    "day": "2025-01-15",
+    "kafka_records": 43122,
+    "day_events": 43122,
+    "unique_events": 39201,
+    "duplicate_events": 3921,
+    "kafka_seconds": 0.324,
+    "elapsed_seconds": 7.808,
+    "events_per_second": 5522.93,
+    "airflow_seconds": 13.568
+  },
+  "recovered_categories": {
+    "amount_mismatch": 400,
+    "currency_mismatch": 400,
+    "matched": 18401,
+    "missing_order": 400,
+    "missing_payment": 399
+  }
+}
